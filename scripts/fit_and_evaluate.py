@@ -11,6 +11,7 @@ import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import make_pipeline
@@ -44,10 +45,17 @@ def main(training_data, test_data, plot_to):
     
     train_data = pd.read_csv(training_data)
     test_data = pd.read_csv(test_data)
-    x_train = (train_data.iloc[:, :-2])
+    x_train = train_data.drop(columns=["quality", "is_good"])
     y_train = (train_data["is_good"])
-    x_test = (test_data.iloc[:, :-2])
+    x_test = test_data.drop(columns=["quality", "is_good"])
     y_test = (test_data["is_good"])
+
+    # Fit and report a simple most-frequent baseline on the held-out test set.
+    baseline_model = DummyClassifier(strategy="most_frequent")
+    baseline_model.fit(x_train, y_train)
+    baseline_predictions = baseline_model.predict(x_test)
+    baseline_accuracy = accuracy_score(y_test, baseline_predictions)
+    print(f"Dummy classifier (most_frequent) test accuracy: {baseline_accuracy:.3f}")
     
     depths = np.arange(1, 15, 1)
 
