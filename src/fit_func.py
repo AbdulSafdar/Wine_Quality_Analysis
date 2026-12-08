@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 import os
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import cross_val_predict
 
 def fit_model(x_train, y_train, x_test, y_test, plot_to, max_depth):
     """
@@ -47,7 +46,8 @@ def fit_model(x_train, y_train, x_test, y_test, plot_to, max_depth):
   
     #generate a confusion matrix
 
-    confmatrix = ConfusionMatrixDisplay.from_predictions(y_test, cross_val_predict(best_model, x_test, y_test))
+    test_predictions = best_model.predict(x_test)
+    confmatrix = ConfusionMatrixDisplay.from_predictions(y_test, test_predictions)
     
     # if directory not exist, create 
     
@@ -79,6 +79,7 @@ def fit_model(x_train, y_train, x_test, y_test, plot_to, max_depth):
     model_score_dataframe.to_csv(os.path.join(plot_to, "model_score_dataframe.csv"))
 
     # save confusion matrix as csv file
-    conf_matrix_array = confusion_matrix(y_test, cross_val_predict(best_model, x_test, y_test))
+    conf_matrix_array = confusion_matrix(y_test, test_predictions)
     conf_matrix_df = pd.DataFrame(conf_matrix_array)
     conf_matrix_df.to_csv(os.path.join(plot_to, "conf_matrix_df.csv"))
+    return test_predictions

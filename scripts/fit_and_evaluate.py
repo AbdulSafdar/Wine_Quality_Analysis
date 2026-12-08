@@ -12,7 +12,13 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.dummy import DummyClassifier
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import make_pipeline
 from sklearn.model_selection import cross_validate
@@ -54,8 +60,6 @@ def main(training_data, test_data, plot_to):
     baseline_model = DummyClassifier(strategy="most_frequent")
     baseline_model.fit(x_train, y_train)
     baseline_predictions = baseline_model.predict(x_test)
-    baseline_accuracy = accuracy_score(y_test, baseline_predictions)
-    print(f"Dummy classifier (most_frequent) test accuracy: {baseline_accuracy:.3f}")
     
     depths = np.arange(1, 15, 1)
 
@@ -87,8 +91,26 @@ def main(training_data, test_data, plot_to):
     plt.savefig(os.path.join(plot_to, "results.png"), dpi=300, bbox_inches="tight") 
     plt.close()
     
-    #call function fit_func 
-    fit_model(x_train, y_train, x_test, y_test, plot_to, 4)
+    # Evaluate both models on the same held-out test set.
+    tree_predictions = fit_model(x_train, y_train, x_test, y_test, plot_to, 4)
+    metric_rows = []
+    for model_name, predictions in (
+        ("Dummy classifier (most frequent)", baseline_predictions),
+        ("Decision tree (max_depth=4)", tree_predictions),
+    ):
+        metric_rows.append({
+            "Model": model_name,
+            "Accuracy": accuracy_score(y_test, predictions),
+            "Balanced accuracy": balanced_accuracy_score(y_test, predictions),
+            "Precision": precision_score(y_test, predictions, zero_division=0),
+            "Recall": recall_score(y_test, predictions, zero_division=0),
+            "F1": f1_score(y_test, predictions, zero_division=0),
+        })
+
+    metrics_table = pd.DataFrame(metric_rows)
+    print("\nHeld-out test metrics (positive class: good wine):")
+    print(metrics_table.to_string(index=False, float_format=lambda value: f"{value:.3f}"))
+    metrics_table.to_csv(os.path.join(plot_to, "model_comparison.csv"), index=False)
     
 if __name__ == '__main__':
     main()

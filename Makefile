@@ -35,7 +35,8 @@ results/results.png \
 results/confmatrix.png \
 results/feature_importance.csv \
 results/model_score_dataframe.csv \
-results/conf_matrix_df.csv : scripts/fit_and_evaluate.py data/processed/train_data.csv data/processed/test_data.csv
+results/conf_matrix_df.csv \
+results/model_comparison.csv : scripts/fit_and_evaluate.py data/processed/train_data.csv data/processed/test_data.csv
 	python scripts/fit_and_evaluate.py \
 		--training-data=data/processed/train_data.csv \
 		--test-data=data/processed/test_data.csv \
